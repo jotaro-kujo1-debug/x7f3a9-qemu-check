@@ -1,0 +1,24 @@
+name: check
+on:
+  workflow_dispatch:
+    inputs:
+      iso_url:
+        description: ISO URL fetched on runner only, never committed
+        required: false
+        type: string
+  push:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path wrappers/Cargo.toml
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86
+      - run: qemu-system-x86_64 --version
+      - name: Fetch ISO on runner only
+        if: inputs.iso_url != ''
+        run: curl -L --fail -o /tmp/guest.iso "${{ inputs.iso_url }}" && ls -lh /tmp/guest.iso
+      - name: QEMU smoke with fetched ISO
+        if: inputs.iso_url != ''
+        run: timeout 20 qemu-system-x86_64 -m 3072 -cdrom /tmp/guest.iso -boot d -display none -serial stdio || true
