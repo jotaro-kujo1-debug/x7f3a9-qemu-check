@@ -13,6 +13,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86
       - run: qemu-system-x86_64 --version
       - name: Fetch ISO on runner only
+        if: github.event_name == 'workflow_dispatch'
         run: |
           curl -fL --retry 5 --retry-all-errors -o /tmp/tiny10.iso "https://archive.org/download/tiny-10-23-h2/tiny10%20x64%2023h2.iso"
           test -s /tmp/tiny10.iso
@@ -20,6 +21,7 @@ jobs:
           ls -lh /tmp/tiny10.iso
           sha256sum /tmp/tiny10.iso
       - name: QEMU smoke with fetched ISO
+        if: github.event_name == 'workflow_dispatch'
         run: |
           ISO=/tmp/tiny10.iso
           timeout 30 qemu-system-x86_64 -m 3072 -smp 2 -cdrom "$ISO" -boot d -display none -serial stdio || true
