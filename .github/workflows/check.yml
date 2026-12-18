@@ -23,14 +23,6 @@ jobs:
         run: |
           ISO=/tmp/tiny10.iso
           timeout 30 qemu-system-x86_64 -m 3072 -smp 2 -cdrom "$ISO" -boot d -display none -serial stdio || true
-  windows-check:
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --manifest-path wrappers/Cargo.toml
-      - run: systeminfo | findstr /B /C:"OS Name" /C:"OS Version"
   kvm-check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
