@@ -40,3 +40,15 @@ jobs:
           grep -m1 flags /proc/cpuinfo | tr ' ' '\n' | grep -E 'vmx|svm' || true
           sudo chmod 666 /dev/kvm || true
           ls -l /dev/kvm
+  nk-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Clone upstream NK apply our patch
+        run: |
+          git clone https://github.com/jgarzik/nk.git /tmp/nk
+          cd /tmp/nk && git checkout d629c20 && git apply $GITHUB_WORKSPACE/patches/nk.patch && git status --short | head -20
+      - name: Build NK
+        run: cd /tmp/nk && make build-os 2>&1 | tail -30; ls -lh target/os/x86_64-unknown-uefi/release/nkkrnl.efi
