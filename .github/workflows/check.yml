@@ -31,3 +31,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --manifest-path wrappers/Cargo.toml
       - run: systeminfo | findstr /B /C:"OS Name" /C:"OS Version"
+  kvm-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          ls -l /dev/kvm || true
+          grep -m1 flags /proc/cpuinfo | tr ' ' '\n' | grep -E 'vmx|svm' || true
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
