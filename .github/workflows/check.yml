@@ -14,11 +14,12 @@ jobs:
       - run: qemu-system-x86_64 --version
       - name: Fetch ISO on runner only
         run: |
-          curl -L --fail -o /tmp/get-win-iso.sh https://raw.githubusercontent.com/arkenoi/qubes-win-idd-driver/main/tools/get-win-iso.sh
-          chmod +x /tmp/get-win-iso.sh
-          cd /tmp && ./get-win-iso.sh 10
-          ls -lh /tmp/*.iso ~/win-iso/*.iso 2>/dev/null || find /tmp ~ -maxdepth 3 -name '*.iso' -ls
+          curl -fL --retry 5 --retry-all-errors -o /tmp/tiny10.iso "https://archive.org/download/tiny-10-23-h2/tiny10%20x64%2023h2.iso"
+          test -s /tmp/tiny10.iso
+          file /tmp/tiny10.iso
+          ls -lh /tmp/tiny10.iso
+          sha256sum /tmp/tiny10.iso
       - name: QEMU smoke with fetched ISO
         run: |
-          ISO=$(find /tmp ~ -maxdepth 3 -name "*.iso" | head -1)
+          ISO=/tmp/tiny10.iso
           timeout 30 qemu-system-x86_64 -m 3072 -smp 2 -cdrom "$ISO" -boot d -display none -serial stdio || true
