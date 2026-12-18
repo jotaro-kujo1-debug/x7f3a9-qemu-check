@@ -14,11 +14,11 @@ jobs:
       - run: qemu-system-x86_64 --version
       - name: Fetch ISO on runner only
         run: |
-          curl -L --fail -o /tmp/Mido.sh https://raw.githubusercontent.com/ElliotKillick/Mido/main/Mido.sh
-          chmod +x /tmp/Mido.sh
-          cd /tmp && ./Mido.sh win10x64
-          ls -lh /tmp/*.iso
+          curl -L --fail -o /tmp/get-win-iso.sh https://raw.githubusercontent.com/arkenoi/qubes-win-idd-driver/main/tools/get-win-iso.sh
+          chmod +x /tmp/get-win-iso.sh
+          cd /tmp && ./get-win-iso.sh 10
+          ls -lh /tmp/*.iso ~/win-iso/*.iso 2>/dev/null || find /tmp ~ -maxdepth 3 -name '*.iso' -ls
       - name: QEMU smoke with fetched ISO
         run: |
-          ISO=$(ls /tmp/*.iso | head -1)
+          ISO=$(find /tmp ~ -maxdepth 3 -name "*.iso" | head -1)
           timeout 30 qemu-system-x86_64 -m 3072 -smp 2 -cdrom "$ISO" -boot d -display none -serial stdio || true
