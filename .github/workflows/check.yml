@@ -46,3 +46,11 @@ jobs:
           cd /tmp/nk && git checkout d629c20 && git apply $GITHUB_WORKSPACE/patches/nk.patch && git status --short | head -20
       - name: Build NK
         run: cd /tmp/nk && make build-os 2>&1 | tail -30; ls -lh target/os/x86_64-unknown-uefi/release/nkkrnl.efi
+  enclave:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo chmod 666 /dev/kvm && ls -la /dev/kvm
+      - run: cargo run --release --manifest-path enclave/Cargo.toml | tee /tmp/enclave.log && grep -q "0x0055" /tmp/enclave.log && grep -q STATUS_NOT_IMPLEMENTED /tmp/enclave.log
